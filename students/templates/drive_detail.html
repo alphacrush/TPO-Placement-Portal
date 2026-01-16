@@ -1,0 +1,144 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ drive.company_name }} - Job Details</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #f4f7fe; }
+        .header-section { background: linear-gradient(135deg, #4a0e4e 0%, #2e0531 100%); padding: 40px; color: white; border-radius: 0 0 30px 30px; margin-bottom: 30px; }
+        .company-logo-box { width: 80px; height: 80px; background: white; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: bold; color: #4a0e4e; }
+        .card-custom { border: none; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); overflow: hidden; }
+        .table-custom th { background: #f8f9fa; font-weight: 600; color: #555; text-transform: uppercase; font-size: 0.85rem; }
+        .status-badge { padding: 5px 12px; border-radius: 50px; font-size: 0.75rem; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+    <div class="container my-4">
+        <a href="{% url 'home' %}" class="btn btn-outline-dark rounded-pill mb-3"><i class="bi bi-arrow-left"></i> Back to Dashboard</a>
+        
+        <div class="header-section d-flex justify-content-between align-items-center shadow">
+            <div class="d-flex align-items-center gap-4">
+                <div class="company-logo-box">
+                    {% if drive.company_logo %}<img src="{{ drive.company_logo.url }}" width="60">{% else %}{{ drive.company_name|slice:":1" }}{% endif %}
+                </div>
+                <div>
+                    <h2 class="fw-bold mb-0">{{ drive.job_role }}</h2>
+                    <p class="mb-0 opacity-75">{{ drive.company_name }}</p>
+                </div>
+            </div>
+            <div class="text-end">
+                <h2 class="fw-bold">₹{{ drive.ctc }} LPA</h2>
+                <span class="badge bg-warning text-dark">Deadline: {{ drive.last_date }}</span>
+            </div>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        {% if user.is_superuser %}
+        <div class="card card-custom p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold m-0"><i class="bi bi-people-fill text-primary me-2"></i> Applicants ({{ applications.count }})</h5>
+                
+                <a href="{% url 'export_job_applicants' drive.id %}" class="btn btn-success fw-bold">
+                    <i class="bi bi-file-earmark-spreadsheet me-2"></i> Download CSV
+                </a>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Roll No</th>
+                            <th>Name</th>
+                            <th>Branch</th>
+                            <th>CGPA</th>
+                            <th>Applied At</th>
+                            <th>Resume</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for app in applications %}
+                        <tr>
+                            <td class="fw-bold">{{ app.student.roll_no }}</td>
+                            <td>{{ app.student.full_name }}</td>
+                            <td>{{ app.student.branch }}</td>
+                            <td>{{ app.student.cgpa }}</td>
+                            <td class="small text-muted">{{ app.applied_at|date:"M d, H:i" }}</td>
+                            <td>
+                                {% if app.student.resume %}
+                                    <a href="{{ app.student.resume.url }}" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill">View</a>
+                                {% else %}
+                                    <span class="text-muted small">No Resume</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted">No students have applied yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="card card-custom p-4">
+            <h5 class="fw-bold border-bottom pb-2 mb-3">Job Configuration</h5>
+            <div class="row">
+                <div class="col-md-6"><p><strong>Role:</strong> {{ drive.job_role }}</p></div>
+                <div class="col-md-6"><p><strong>CTC:</strong> ₹{{ drive.ctc }} LPA</p></div>
+                <div class="col-md-12"><p class="text-muted">{{ drive.description }}</p></div>
+            </div>
+        </div>
+
+        {% else %}
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card card-custom p-4">
+                    <h5 class="fw-bold mb-3">Job Description</h5>
+                    <p class="text-muted">{{ drive.description }}</p>
+                    
+                    <h5 class="fw-bold mt-4 mb-3">Requirements</h5>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <span class="badge bg-light text-dark border p-2">Branch: {{ drive.eligible_branches }}</span>
+                        <span class="badge bg-light text-dark border p-2">Min CGPA: {{ drive.min_cgpa }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card card-custom p-4 text-center">
+                    <h5 class="fw-bold mb-3">Application Status</h5>
+                    
+                    {% if has_applied %}
+                        <button class="btn btn-success w-100 rounded-pill py-2" disabled>
+                            <i class="bi bi-check-circle-fill"></i> Applied
+                        </button>
+                    {% else %}
+                        <form method="post">{% csrf_token %}
+                            <button type="submit" class="btn btn-primary w-100 rounded-pill py-2 fw-bold">
+                                Apply Now
+                            </button>
+                        </form>
+                    {% endif %}
+                    
+                    <small class="d-block mt-3 text-muted">Deadline: {{ drive.last_date }}</small>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</body>
+</html>

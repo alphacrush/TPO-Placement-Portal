@@ -1,0 +1,109 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage {{ drive.company_name }} - TPO Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <style>
+        body { background-color: #f8f9fa; font-family: sans-serif; }
+        .table-card { box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: none; border-radius: 12px; }
+        .btn-icon { padding: 5px 10px; border-radius: 5px; }
+    </style>
+</head>
+<body class="p-4">
+
+    <div class="container bg-white p-4 rounded table-card">
+        
+        <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+            <div>
+                <h3 class="fw-bold m-0 text-dark">{{ drive.company_name }} <span class="text-muted fs-5">| Applicant Manager</span></h3>
+                <span class="badge bg-warning text-dark mt-2">{{ applications.count }} Total Applicants</span>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{% url 'export_applicants' drive.id %}" class="btn btn-success">
+                    <i class="bi bi-file-earmark-excel-fill me-2"></i>Export List
+                </a>
+                <a href="{% url 'drive_detail' drive.id %}" class="btn btn-outline-dark">
+                    <i class="bi bi-arrow-left me-2"></i>Back
+                </a>
+            </div>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} py-2">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle border">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Student Details</th>
+                        <th>CGPA & Branch</th>
+                        <th>Resume</th>
+                        <th>Current Status</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in applications %}
+                    <tr>
+                        <td>
+                            <div class="fw-bold">{{ app.student.full_name }}</div>
+                            <small class="text-muted">{{ app.student.roll_no }}</small>
+                        </td>
+                        <td>
+                            <span class="badge bg-light text-dark border">{{ app.student.branch }}</span>
+                            <span class="ms-2 fw-bold">{{ app.student.cgpa }}</span>
+                        </td>
+                        <td>
+                            {% if app.student.resume %}
+                                <a href="{{ app.student.resume.url }}" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                    <i class="bi bi-file-earmark-pdf-fill me-1"></i>View
+                                </a>
+                            {% else %}
+                                <span class="text-muted small">Not Uploaded</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if app.status == 'APPLIED' %}<span class="badge bg-secondary">Applied</span>{% endif %}
+                            {% if app.status == 'SHORTLISTED' %}<span class="badge bg-info text-dark">Shortlisted</span>{% endif %}
+                            {% if app.status == 'SELECTED' %}<span class="badge bg-success">Selected</span>{% endif %}
+                            {% if app.status == 'REJECTED' %}<span class="badge bg-danger">Rejected</span>{% endif %}
+                        </td>
+                        <td class="text-center">
+                            <form method="POST" class="d-flex justify-content-center gap-2">
+                                {% csrf_token %}
+                                <input type="hidden" name="app_id" value="{{ app.id }}">
+                                
+                                <button type="submit" name="status" value="SHORTLISTED" class="btn btn-sm btn-outline-info btn-icon" title="Shortlist">
+                                    <i class="bi bi-person-check-fill"></i>
+                                </button>
+                                <button type="submit" name="status" value="SELECTED" class="btn btn-sm btn-outline-success btn-icon" title="Select / Hire">
+                                    <i class="bi bi-trophy-fill"></i>
+                                </button>
+                                <button type="submit" name="status" value="REJECTED" class="btn btn-sm btn-outline-danger btn-icon" title="Reject">
+                                    <i class="bi bi-x-circle-fill"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-muted">
+                            <i class="bi bi-inbox fs-1"></i>
+                            <p class="mt-2">No students have applied yet.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</body>
+</html>

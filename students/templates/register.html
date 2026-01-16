@@ -1,0 +1,151 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Registration - JEC</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            background-color: #fffbf5;
+            font-family: 'Poppins', sans-serif;
+            background-image: radial-gradient(#4a0e4e 0.5px, transparent 0.5px);
+            background-size: 20px 20px;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .auth-card {
+            background: white;
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(74, 14, 78, 0.1);
+            overflow: hidden;
+            width: 100%;
+            max-width: 900px;
+        }
+        .auth-sidebar {
+            background-color: #4a0e4e;
+            color: white;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        /* Decorative circle */
+        .auth-sidebar::before {
+            content: '';
+            position: absolute;
+            top: -50px;
+            left: -50px;
+            width: 200px;
+            height: 200px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+        }
+        .btn-jec {
+            background-color: #4a0e4e;
+            color: white;
+            font-weight: 600;
+            padding: 12px;
+            border-radius: 8px;
+            width: 100%;
+            border: none;
+            transition: 0.3s;
+        }
+        .btn-jec:hover {
+            background-color: #2e0531;
+            transform: translateY(-2px);
+        }
+        .form-control {
+            padding: 12px;
+            background-color: #f8f9fa;
+            border: 1px solid #eee;
+        }
+        .form-control:focus {
+            box-shadow: none;
+            border-color: #4a0e4e;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="auth-card row g-0">
+            
+            <div class="col-md-5 auth-sidebar text-center d-none d-md-flex">
+                <div class="mb-4">
+                    <img src="{% static 'images/jec_logo.png' %}" alt="Logo" style="width: 100px; filter: drop-shadow(0 0 10px rgba(0,0,0,0.3));">
+                </div>
+                <h3>Welcome to JEC</h3>
+                <p class="text-white-50">Training & Placement Portal</p>
+                <div class="mt-4">
+                    <p class="small">Already registered?</p>
+                    <a href="{% url 'login' %}" class="btn btn-outline-light rounded-pill px-4">Log In Here</a>
+                </div>
+            </div>
+
+            <div class="col-md-7 p-5">
+                <div class="text-center mb-4">
+                    <h3 class="fw-bold" style="color: #4a0e4e;">Student Registration</h3>
+                    <p class="text-muted small">Create your official account to apply for drives.</p>
+                </div>
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} small">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small text-muted">Roll Number</label>
+                            <input type="text" name="roll_no" class="form-control" placeholder="0201..." required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small text-muted">Full Name</label>
+                            <input type="text" name="full_name" class="form-control" placeholder="Raman..." required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small text-muted">Official Email</label>
+                            <input type="email" name="email" class="form-control" placeholder="student@jec.ac.in" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small text-muted">Upload Resume (PDF)</label>
+                            <input type="file" name="resume" class="form-control" accept=".pdf">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small text-muted">Password</label>
+                            <input type="password" name="password" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small text-muted">Confirm Password</label>
+                            <input type="password" name="confirm_password" class="form-control" required>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-jec shadow">
+                            Create Account
+                        </button>
+                    </div>
+
+                    <div class="text-center mt-3 d-md-none">
+                        <small>Already have an account? <a href="{% url 'login' %}">Log In</a></small>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

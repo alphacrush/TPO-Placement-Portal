@@ -1,0 +1,203 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile | JEC Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root { --jec-purple: #4a0e4e; --jec-yellow: #ffc107; --bg-gray: #f4f6f9; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg-gray); color: #333; }
+        
+        /* HEADER */
+        .header-section {
+            background: linear-gradient(135deg, var(--jec-purple) 0%, #2e0531 100%);
+            color: white; padding: 30px 0; margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-bottom: 4px solid var(--jec-yellow);
+        }
+
+        /* FORM CARD */
+        .card-custom { border: none; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); background: white; padding: 30px; }
+        .form-section-title { font-weight: 700; color: var(--jec-purple); border-bottom: 2px solid #f0f0f0; padding-bottom: 10px; margin-bottom: 20px; }
+        
+        .form-label { font-weight: 600; font-size: 0.9rem; color: #555; }
+        .form-control:focus, .form-select:focus { border-color: var(--jec-purple); box-shadow: 0 0 0 0.2rem rgba(74, 14, 78, 0.15); }
+        
+        .profile-pic-preview {
+            width: 100px; height: 100px; border-radius: 50%; object-fit: cover;
+            border: 3px solid var(--jec-purple); padding: 2px; background: white;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-section">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div>
+                <h3 class="fw-bold m-0"><i class="bi bi-person-gear me-2"></i>Edit Profile</h3>
+                <p class="m-0 opacity-75 small">Update your personal and academic information.</p>
+            </div>
+            
+            <a href="{% url 'home' %}" class="btn btn-light btn-sm fw-bold rounded-pill shadow-sm">
+                <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <div class="container pb-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                
+                <div class="card card-custom">
+                    
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <input type="hidden" name="remove_photo" id="remove-photo-flag" value="false">
+
+                        <h5 class="form-section-title">Personal Details</h5>
+                        <div class="row g-3 mb-4">
+                            <div class="col-12 text-center mb-3">
+                                
+                                <div class="mb-2 position-relative d-inline-block">
+                                    {% if student.profile_pic %}
+                                        <img id="avatar-preview" src="{{ student.profile_pic.url }}" class="profile-pic-preview">
+                                        <div id="avatar-placeholder" class="profile-pic-preview d-flex align-items-center justify-content-center bg-light fs-1 text-muted mx-auto d-none">
+                                            {{ user.first_name|slice:":1" }}
+                                        </div>
+                                    {% else %}
+                                        <img id="avatar-preview" src="#" class="profile-pic-preview d-none">
+                                        <div id="avatar-placeholder" class="profile-pic-preview d-flex align-items-center justify-content-center bg-light fs-1 text-muted mx-auto">
+                                            {{ user.first_name|slice:":1" }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="d-flex justify-content-center gap-2 mt-2">
+                                    <label class="btn btn-sm btn-outline-primary rounded-pill">
+                                        <i class="bi bi-camera me-1"></i> Change
+                                        <input type="file" name="profile_pic" id="file-input" hidden onchange="previewImage(this)">
+                                    </label>
+
+                                    <button type="button" id="btn-remove" class="btn btn-sm btn-outline-danger rounded-pill {% if not student.profile_pic %}d-none{% endif %}" onclick="removeImage()">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">First Name</label>
+                                <input type="text" name="first_name" class="form-control" value="{{ user.first_name }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Last Name</label>
+                                <input type="text" name="last_name" class="form-control" value="{{ user.last_name }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Email Address</label>
+                                <input type="email" class="form-control" value="{{ user.email }}" readonly disabled>
+                                <small class="text-muted">Contact TPO to change email.</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Enrollment No.</label>
+                                <input type="text" class="form-control" value="{{ user.username }}" readonly disabled>
+                            </div>
+                        </div>
+
+                        <h5 class="form-section-title">Academic Information</h5>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label">Branch</label>
+                                <input type="text" class="form-control" value="{{ student.branch }}" readonly disabled>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Current CGPA</label>
+                                <input type="number" class="form-control" value="{{ student.cgpa }}" readonly disabled>
+                            </div>
+                            <div class="col-12">
+                                <div class="alert alert-warning border-0 small m-0">
+                                    <i class="bi bi-lock-fill me-2"></i>
+                                    <strong>Locked:</strong> Academic details are verified by the TPO Cell. If there is a mistake, please visit the TPO office to get it corrected.
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <h5 class="form-section-title">Contact Information</h5>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Mobile Number</label>
+                                <input type="text" name="phone" class="form-control" value="{{ student.phone }}" placeholder="+91 99999 88888">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">LinkedIn Profile</label>
+                                <input type="url" name="linkedin" class="form-control" value="{{ student.linkedin_url }}" placeholder="https://linkedin.com/in/...">
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-3 mt-5 border-top pt-4">
+                            <a href="{% url 'home' %}" class="btn btn-outline-secondary rounded-pill px-4 fw-bold">Cancel</a>
+                            <button type="submit" class="btn btn-success rounded-pill px-5 fw-bold shadow">
+                                <i class="bi bi-check-lg me-2"></i>Save Changes
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    var preview = document.getElementById('avatar-preview');
+                    var placeholder = document.getElementById('avatar-placeholder');
+                    var removeBtn = document.getElementById('btn-remove');
+                    var removeFlag = document.getElementById('remove-photo-flag');
+                    
+                    // Show Image
+                    preview.src = e.target.result;
+                    preview.classList.remove('d-none');
+                    placeholder.classList.add('d-none');
+                    
+                    // Show Remove Button since we now have an image
+                    removeBtn.classList.remove('d-none');
+                    
+                    // Reset Removal Flag (because user just selected a new one)
+                    removeFlag.value = "false";
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function removeImage() {
+            var preview = document.getElementById('avatar-preview');
+            var placeholder = document.getElementById('avatar-placeholder');
+            var fileInput = document.getElementById('file-input');
+            var removeBtn = document.getElementById('btn-remove');
+            var removeFlag = document.getElementById('remove-photo-flag');
+
+            // Hide Image, Show Placeholder
+            preview.classList.add('d-none');
+            preview.src = "#";
+            placeholder.classList.remove('d-none');
+
+            // Clear Input and Hide Remove Button
+            fileInput.value = ""; 
+            removeBtn.classList.add('d-none');
+
+            // Set Flag to True (Backend will delete photo on save)
+            removeFlag.value = "true";
+        }
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

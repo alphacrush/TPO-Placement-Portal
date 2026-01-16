@@ -1,0 +1,457 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | JEC Placement Cell</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <style>
+        :root {
+            --jec-purple: #4a0e4e;
+            --jec-dark: #2e0531;
+            --jec-yellow: #ffc107;
+            --bg-body: #f4f7fe;
+            --text-main: #333;
+            --card-radius: 14px;
+            --shadow-soft: 0 10px 30px rgba(0,0,0,0.05);
+        }
+
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg-body); color: var(--text-main); overflow-x: hidden; }
+        a { text-decoration: none; }
+
+        /* NAVBAR */
+        .navbar-custom {
+            background: white; padding: 10px 0; border-bottom: 1px solid #eee;
+            position: sticky; top: 0; z-index: 1020; box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .brand-container { display: flex; flex-direction: column; line-height: 1.2; justify-content: center; }
+        .brand-main { font-weight: 800; color: var(--jec-purple); font-size: 1.1rem; letter-spacing: 0.5px; text-transform: uppercase; }
+        .brand-sub { font-size: 0.75rem; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 1px; }
+        .nav-link { font-weight: 600; color: #555 !important; padding: 0.5rem 1rem; transition: 0.2s; font-size: 0.95rem; }
+        .nav-link:hover, .nav-link.active { color: var(--jec-purple) !important; background: #f3e5f5; border-radius: 8px; }
+        .btn-logout { background: var(--jec-yellow); color: #000; font-weight: 700; padding: 8px 25px; border-radius: 30px; border: none; font-size: 0.9rem; transition: 0.3s; }
+        .btn-logout:hover { background: #e0a800; box-shadow: 0 4px 10px rgba(255, 193, 7, 0.4); }
+
+        /* HERO */
+        .hero-section {
+            position: relative; background: linear-gradient(135deg, var(--jec-purple) 0%, #1a0329 100%);
+            padding: 70px 0 160px; color: white; overflow: hidden; border-radius: 0 0 50px 50px;
+            margin-bottom: -100px; box-shadow: 0 10px 30px rgba(74, 14, 78, 0.2);
+        }
+        .hero-title { font-weight: 800; font-size: 2.5rem; margin-bottom: 5px; }
+        .bubbles { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; margin: 0; padding: 0; }
+        .bubbles li { position: absolute; list-style: none; display: block; width: 20px; height: 20px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 50%; bottom: -150px; animation: floatUp 20s linear infinite; }
+        .bubbles li:nth-child(1){ left: 25%; width: 80px; height: 80px; animation-delay: 0s; }
+        .bubbles li:nth-child(2){ left: 10%; width: 20px; height: 20px; animation-delay: 2s; animation-duration: 12s; }
+        @keyframes floatUp { 0% { transform: translateY(0) scale(1); opacity: 0.6; } 100% { transform: translateY(-1000px) scale(1.2); opacity: 0; } }
+
+        /* CARDS & GRID */
+        .stats-container { position: relative; z-index: 10; margin-bottom: 60px; }
+        .stat-card { background: white; border-radius: var(--card-radius); padding: 25px; box-shadow: var(--shadow-soft); border: none; height: 100%; position: relative; display: flex; align-items: center; justify-content: space-between; transition: 0.3s; }
+        .stat-card:hover { transform: translateY(-5px); box-shadow: 0 15px 35px rgba(0,0,0,0.1); }
+        .stat-info h3 { font-size: 2.2rem; font-weight: 800; color: #333; margin: 0; line-height: 1; }
+        .stat-info p { font-size: 0.8rem; font-weight: 700; color: #888; text-transform: uppercase; margin: 0; letter-spacing: 0.5px; }
+        .stat-icon-box { width: 55px; height: 55px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; }
+        .icon-purple { background: #f3e5f5; color: var(--jec-purple); }
+        .icon-green { background: #e8f5e9; color: #198754; }
+        .icon-yellow { background: #fff8e1; color: #f59e0b; }
+        .icon-blue { background: #e3f2fd; color: #0d6efd; }
+
+        /* ADMIN SECTION */
+        .admin-section { margin-bottom: 50px; }
+        .section-header-admin { display: flex; align-items: center; margin-bottom: 25px; gap: 15px; }
+        .section-line { flex-grow: 1; height: 1px; background: #ddd; }
+        .section-heading { font-weight: 800; color: #aaa; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1px; }
+        .admin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; margin-bottom: 40px; }
+        .admin-card { background: white; border-radius: var(--card-radius); padding: 25px 20px; text-align: center; border: 1px solid #f0f0f0; transition: 0.3s; box-shadow: 0 4px 10px rgba(0,0,0,0.02); display: flex; flex-direction: column; align-items: center; text-decoration: none; color: #333; }
+        .admin-card:hover { border-color: var(--jec-purple); box-shadow: 0 10px 25px rgba(74, 14, 78, 0.1); transform: translateY(-5px); color: var(--jec-purple); }
+        .admin-icon { font-size: 2rem; color: var(--jec-purple); margin-bottom: 10px; }
+        .admin-title { font-weight: 700; font-size: 0.9rem; }
+
+        /* ANALYTICS */
+        .chart-card { background: white; border-radius: var(--card-radius); padding: 25px; box-shadow: var(--shadow-soft); height: 100%; }
+        .chart-title { font-weight: 700; font-size: 1rem; margin-bottom: 20px; color: #555; border-left: 4px solid var(--jec-yellow); padding-left: 10px; }
+
+        /* JOBS & SIDEBAR */
+        .main-layout { display: grid; grid-template-columns: 2.5fr 1fr; gap: 30px; }
+        @media (max-width: 992px) { .main-layout { grid-template-columns: 1fr; } }
+        .section-title { font-weight: 800; font-size: 1.4rem; color: var(--jec-purple); margin-bottom: 25px; border-left: 5px solid var(--jec-yellow); padding-left: 15px; }
+        .jobs-wrapper { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+        .job-card { background: white; border-radius: var(--card-radius); padding: 25px; border: 1px solid #eee; transition: 0.3s; display: flex; flex-direction: column; height: 100%; }
+        .job-card:hover { border-color: var(--jec-purple); box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+        .job-header { display: flex; gap: 15px; margin-bottom: 15px; }
+        .company-logo { width: 50px; height: 50px; border-radius: 10px; object-fit: contain; border: 1px solid #eee; padding: 2px; flex-shrink: 0; }
+        .logo-placeholder { width: 50px; height: 50px; border-radius: 10px; background: #f8f9fa; display: flex; align-items: center; justify-content: center; font-weight: bold; color: var(--jec-purple); }
+        .job-tags { display: flex; gap: 10px; margin-top: auto; padding-top: 15px; border-top: 1px dashed #eee; align-items: center; justify-content: space-between; }
+        .tag { padding: 4px 12px; border-radius: 50px; font-size: 0.75rem; font-weight: 600; background: #f8f9fa; color: #555; }
+        .btn-view { background: var(--jec-dark); color: white; padding: 6px 20px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; transition: 0.2s; }
+        .btn-view:hover { background: var(--jec-purple); }
+
+        /* Sidebar & Footer */
+        .sidebar-sticky { position: -webkit-sticky; position: sticky; top: 100px; z-index: 100; }
+        .profile-widget { background: white; border-radius: var(--card-radius); padding: 30px 20px; text-align: center; box-shadow: var(--shadow-soft); margin-bottom: 30px; }
+        .profile-pic { width: 90px; height: 90px; border-radius: 50%; object-fit: cover; border: 4px solid #f3e5f5; margin-bottom: 10px; }
+        .profile-placeholder { width: 90px; height: 90px; border-radius: 50%; background: #f3e5f5; color: var(--jec-purple); font-size: 2rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; }
+        
+        .btn-tpr-profile { width: 100%; background: var(--jec-dark); color: white; padding: 10px; border-radius: 50px; font-weight: 700; font-size: 0.85rem; border:none; margin-bottom: 10px; transition: 0.2s; display: block; text-decoration: none;}
+        .btn-tpr-profile:hover { background: var(--jec-purple); color: white; }
+
+        .notice-widget { background: white; border-radius: var(--card-radius); padding: 25px; box-shadow: var(--shadow-soft); }
+        .notice-item { padding-left: 15px; border-left: 3px solid var(--jec-yellow); margin-bottom: 15px; }
+        .notice-date { font-size: 0.75rem; color: #999; display: block; }
+        footer { background: var(--jec-dark); color: white; padding: 40px 0; margin-top: 80px; border-top: 5px solid var(--jec-yellow); text-align: center; }
+    </style>
+</head>
+<body>
+
+    {% if messages %}
+    <div style="position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 300px;">
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow bg-white border" role="alert">
+                <strong>Notification:</strong> {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    </div>
+    <script>
+        setTimeout(function() {
+            var alerts = document.querySelectorAll('.alert');
+            alerts.forEach(function(alert) {
+                var bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 4000);
+    </script>
+    {% endif %}
+
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'home' %}">
+                <img src="{% static 'images/jec_logo.png' %}" height="50" alt="Logo">
+                <div class="brand-container">
+                    <div class="brand-main">JABALPUR ENGINEERING COLLEGE</div>
+                    <div class="brand-sub">TRAINING & PLACEMENT CELL</div>
+                </div>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navContent">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navContent">
+                <ul class="navbar-nav ms-auto align-items-center gap-3">
+                    <li class="nav-item"><a class="nav-link active" href="{% url 'home' %}">Dashboard</a></li>
+                    
+                    {% if user.is_superuser %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Command Center</a>
+                        <ul class="dropdown-menu shadow border-0">
+                            <li><a class="dropdown-item" href="{% url 'manage_students' %}">Manage Students</a></li>
+                            <li><a class="dropdown-item" href="{% url 'manage_recruiters' %}">Recruiters</a></li>
+                            <li><a class="dropdown-item" href="{% url 'admin_post_job' %}">Post Job</a></li>
+                            <li><a class="dropdown-item" href="{% url 'manage_queries' %}">Student Queries</a></li>
+                            <li><a class="dropdown-item" href="{% url 'import_students' %}">Bulk Import</a></li>
+                            <li><a class="dropdown-item" href="{% url 'add_notice' %}">Add Notice</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item fw-bold text-danger" href="/admin/">Django Admin</a></li>
+                        </ul>
+                    </li>
+                    {% endif %}
+                    
+                    {% if not user.is_superuser %}
+                        <li class="nav-item"><a class="nav-link" href="{% url 'my_applications' %}">My Apps</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'resume_builder' %}">Resume</a></li>
+                    {% endif %}
+                    
+                    <li class="nav-item">
+                        <form action="{% url 'logout' %}" method="post">{% csrf_token %}
+                            <button class="btn-logout">Logout</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="hero-section">
+        <ul class="bubbles"><li></li><li></li><li></li><li></li><li></li></ul>
+        <div class="container hero-content">
+            <h1 class="hero-title">Hello, {{ user.first_name }}! 👋</h1>
+            <p class="hero-sub">Welcome back to the JEC Placement Portal.</p>
+        </div>
+    </div>
+
+    <div class="container pb-5">
+        
+        <div class="stats-container">
+            <div class="row g-4">
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>{{ placed_count|add:unplaced_count }}</h3>
+                            <p>Total Students</p>
+                        </div>
+                        <div class="stat-icon-box icon-purple"><i class="bi bi-people-fill"></i></div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3 class="text-success">{{ placed_count }}</h3>
+                            <p>Placed</p>
+                        </div>
+                        <div class="stat-icon-box icon-green"><i class="bi bi-trophy-fill"></i></div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3 class="text-warning">{{ drives.count }}</h3>
+                            <p>Active Jobs</p>
+                        </div>
+                        <div class="stat-icon-box icon-yellow"><i class="bi bi-briefcase-fill"></i></div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3 class="text-primary">0</h3>
+                            <p>Offers</p>
+                        </div>
+                        <div class="stat-icon-box icon-blue"><i class="bi bi-award-fill"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if user.is_superuser %}
+        <div class="admin-section">
+            <div class="section-header-admin">
+                <span class="section-heading">Command Center</span>
+                <div class="section-line"></div>
+            </div>
+            
+            <div class="admin-grid mb-5">
+                <a href="{% url 'manage_students' %}" class="admin-card">
+                    <i class="bi bi-database-fill admin-icon"></i><span class="admin-title">Students DB</span>
+                </a>
+                <a href="{% url 'manage_recruiters' %}" class="admin-card">
+                    <i class="bi bi-buildings-fill admin-icon"></i><span class="admin-title">Recruiters</span>
+                </a>
+                <a href="{% url 'admin_post_job' %}" class="admin-card">
+                    <i class="bi bi-briefcase-fill admin-icon"></i><span class="admin-title">Post Job</span>
+                </a>
+                <a href="{% url 'import_students' %}" class="admin-card">
+                    <i class="bi bi-cloud-upload-fill admin-icon"></i><span class="admin-title">Bulk Import</span>
+                </a>
+                <a href="{% url 'add_notice' %}" class="admin-card">
+                    <i class="bi bi-megaphone-fill admin-icon"></i><span class="admin-title">Add Notice</span>
+                </a>
+                <a href="{% url 'manage_queries' %}" class="admin-card">
+                    <i class="bi bi-question-circle-fill admin-icon"></i><span class="admin-title">Student Queries</span>
+                </a>
+                
+                <a href="/admin/" class="admin-card">
+                    <i class="bi bi-shield-lock-fill admin-icon" style="color: #dc3545;"></i>
+                    <span class="admin-title">Django Admin</span>
+                </a>
+            </div>
+
+            <div class="analytics-wrapper">
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="chart-card">
+                            <h6 class="chart-title">Placement Status</h6>
+                            <div style="height: 200px; position: relative;"><canvas id="placementPieChart"></canvas></div>
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="chart-card">
+                            <h6 class="chart-title">Branch-wise Trends</h6>
+                            <div style="height: 200px; position: relative;"><canvas id="placementLineChart"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="main-layout">
+            
+            <div class="content-col">
+                
+                {% if user.is_superuser and pending_recruiters %}
+                <div class="alert alert-info border-0 shadow-sm mb-4 rounded-3">
+                    <h5 class="fw-bold text-dark mb-3">
+                        <i class="bi bi-person-badge-fill text-info me-2"></i> New Recruiter Requests
+                    </h5>
+                    <div class="row g-3">
+                        {% for rec in pending_recruiters %}
+                        <div class="col-md-12">
+                            <div class="bg-white p-3 rounded-3 border d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="rounded p-2 bg-light text-info fw-bold border">
+                                        {{ rec.company_name|slice:":1" }}
+                                    </div>
+                                    <div>
+                                        <h6 class="fw-bold m-0 text-dark">{{ rec.company_name }}</h6>
+                                        <small class="text-muted">HR: {{ rec.hr_name }} • {{ rec.hr_email }}</small>
+                                    </div>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <a href="{% url 'verify_recruiter' rec.id %}" class="btn btn-primary btn-sm fw-bold px-3">
+                                        <i class="bi bi-check-lg"></i> Approve
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if user.is_superuser and pending_drives %}
+                <div class="alert alert-warning border-0 shadow-sm mb-4 rounded-3">
+                    <h5 class="fw-bold text-dark mb-3">
+                        <i class="bi bi-briefcase-fill text-warning me-2"></i> Pending Job Approvals
+                    </h5>
+                    <div class="row g-3">
+                        {% for job in pending_drives %}
+                        <div class="col-md-12">
+                            <div class="bg-white p-3 rounded-3 border d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="rounded p-2 bg-light text-warning fw-bold border">
+                                        {{ job.company_name|slice:":1" }}
+                                    </div>
+                                    <div>
+                                        <h6 class="fw-bold m-0 text-dark">{{ job.job_role }}</h6>
+                                        <small class="text-muted">{{ job.company_name }} • ₹{{ job.ctc }} LPA</small>
+                                    </div>
+                                </div>
+                                <a href="{% url 'verify_job' job.id %}" class="btn btn-success btn-sm fw-bold px-3">
+                                    <i class="bi bi-check-lg"></i> Verify
+                                </a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <h5 class="section-title">Latest Opportunities</h5>
+                <div class="jobs-wrapper">
+                    {% for drive in drives %}
+                    <div class="job-card">
+                        <div class="job-header">
+                            <div class="company-logo">
+                                {% if drive.company_logo %}
+                                    <img src="{{ drive.company_logo.url }}" style="width:100%; height:100%; object-fit:contain; border-radius:10px;">
+                                {% else %}
+                                    <div class="logo-placeholder">{{ drive.company_name|slice:":1" }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="job-text ms-3">
+                                <h5>{{ drive.job_role }}</h5>
+                                <p class="text-muted small m-0">{{ drive.company_name }}</p>
+                            </div>
+                        </div>
+                        <div class="job-tags">
+                            <span class="tag tag-light">{{ drive.eligible_branches }}</span>
+                            <span class="fw-bold text-success small">₹ {{ drive.ctc }} LPA</span>
+                            <a href="{% url 'drive_detail' drive.id %}" class="btn-view">View</a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-5 bg-white rounded-3 border">
+                        <p class="text-muted m-0">No active drives found.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="sidebar-col">
+                <div class="sidebar-sticky">
+                    <div class="profile-widget">
+                        {% if current_student.profile_pic %}
+                            <img src="{{ current_student.profile_pic.url }}" class="profile-pic">
+                        {% else %}
+                            <div class="profile-placeholder">{{ user.first_name|slice:":1" }}</div>
+                        {% endif %}
+                        <h5 class="fw-bold mb-1">{{ user.first_name }} {{ user.last_name }}</h5>
+                        <p class="text-muted small mb-3">{{ user.username }}</p>
+                        
+                        {% if not user.is_superuser %}
+                            <a href="{% url 'edit_profile' %}" class="btn btn-outline-dark rounded-pill w-100 btn-sm mb-2">Edit Profile</a>
+                            
+                            <a href="{% url 'student_queries' %}" class="btn btn-outline-warning w-100 rounded-pill btn-sm mb-2 fw-bold text-dark">
+                                <i class="bi bi-headset me-1"></i> Help Desk
+                            </a>
+
+                            {% if current_student.is_tpr %}
+                            <a href="{% url 'tpr_dashboard' %}" class="btn-tpr-profile">
+                                <i class="bi bi-shield-lock-fill me-2"></i> TPR Console
+                            </a>
+                            {% endif %}
+
+                        {% else %}
+                            <div class="badge bg-warning text-dark px-3 py-2 rounded-pill">Admin</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="notice-widget">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="m-0 fw-bold">Notice Board</h6>
+                            {% if user.is_superuser %}
+                                <a href="{% url 'add_notice' %}" class="text-primary small fw-bold text-decoration-none">+ Add</a>
+                            {% endif %}
+                        </div>
+                        {% for notice in notices %}
+                        <div class="notice-item">
+                            <h6 class="text-dark">{{ notice.title }}</h6>
+                            <p class="small text-muted mb-0">{{ notice.content }}</p>
+                            <span class="notice-date">{{ notice.created_at|date:"d M, Y" }}</span>
+                        </div>
+                        {% empty %}
+                        <div class="text-center small text-muted">No notices.</div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <footer>
+        <div class="container text-center">
+            <h5 class="fw-bold mb-2">JEC Placement Cell</h5>
+            <p class="small opacity-75 mb-0">© 2025 Jabalpur Engineering College. All rights reserved. | Developed by Saril</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    {% if user.is_superuser %}
+    <script>
+        Chart.defaults.font.family = "'Poppins', sans-serif";
+        const ctx = document.getElementById('placementLineChart').getContext('2d');
+        const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+        gradient.addColorStop(0, 'rgba(74, 14, 78, 0.5)');
+        gradient.addColorStop(1, 'rgba(74, 14, 78, 0.0)');
+        new Chart(document.getElementById('placementPieChart'), {
+            type: 'doughnut',
+            data: { labels: ['Placed', 'Unplaced'], datasets: [{ data: [{{ placed_count }}, {{ unplaced_count }}], backgroundColor: ['#198754', '#f0f2f5'], borderWidth: 0, cutout: '70%' }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { boxWidth: 10 } } } }
+        });
+        new Chart(ctx, {
+            type: 'line',
+            data: { labels: {{ branch_names|safe }}, datasets: [{ label: 'Students Placed', data: {{ branch_counts|safe }}, borderColor: '#4a0e4e', backgroundColor: gradient, borderWidth: 3, fill: true, tension: 0.4 }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { borderDash: [5, 5] } } } }
+        });
+    </script>
+    {% endif %}
+
+</body>
+</html>

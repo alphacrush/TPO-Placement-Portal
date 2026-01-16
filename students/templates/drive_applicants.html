@@ -1,0 +1,179 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Candidates | {{ drive.job_role }}</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <style>
+        :root { --jec-purple: #4a0e4e; --jec-yellow: #ffc107; --bg-gray: #f4f6f9; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg-gray); padding-bottom: 50px; }
+
+        /* NAVBAR */
+        .navbar-custom { background: white; box-shadow: 0 2px 15px rgba(0,0,0,0.05); padding: 12px 0; border-bottom: 4px solid var(--jec-yellow); }
+        .btn-nav-logout { border: 2px solid var(--jec-purple); color: var(--jec-purple); border-radius: 50px; padding: 5px 20px; font-weight: 600; background: transparent; }
+        .btn-nav-logout:hover { background: var(--jec-purple); color: white; }
+
+        /* HEADER */
+        .header-section {
+            background: linear-gradient(135deg, #4a0e4e 0%, #2e0531 100%);
+            padding: 40px 0 80px 0; color: white; margin-bottom: 30px;
+        }
+        
+        /* CARD OVERLAP */
+        .content-container { margin-top: -60px; }
+
+        /* APPLICANT TICKET */
+        .app-ticket {
+            background: white; border-radius: 12px; padding: 20px;
+            margin-bottom: 15px; border: 1px solid #eee;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+            display: flex; align-items: center; justify-content: space-between;
+            transition: 0.2s;
+        }
+        .app-ticket:hover { border-color: var(--jec-purple); transform: translateY(-2px); }
+
+        .student-avatar {
+            width: 50px; height: 50px; background: #f3e5f5; color: var(--jec-purple);
+            font-weight: bold; font-size: 1.2rem; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; margin-right: 15px;
+        }
+
+        .action-btn { border-radius: 50px; padding: 6px 15px; font-weight: 600; font-size: 0.85rem; border: none; transition: 0.2s; }
+        .btn-accept { background: #198754; color: white; }
+        .btn-accept:hover { background: #146c43; }
+        .btn-reject { background: white; border: 1px solid #dc3545; color: #dc3545; }
+        .btn-reject:hover { background: #dc3545; color: white; }
+
+        /* STATUS BADGES */
+        .status-badge { padding: 5px 12px; border-radius: 50px; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; }
+        .badge-selected { background: #d1e7dd; color: #0f5132; }
+        .badge-rejected { background: #f8d7da; color: #842029; }
+        .badge-pending { background: #fff3cd; color: #664d03; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#" style="color: var(--jec-purple);">
+                JEC RECRUITER
+            </a>
+            <div class="ms-auto">
+                <a href="{% url 'recruiter_dashboard' %}" class="btn btn-sm btn-outline-dark rounded-pill me-2">Back to Dashboard</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="header-section">
+        <div class="container">
+            <h6 class="text-warning text-uppercase fw-bold ls-1 mb-1">CANDIDATE MANAGEMENT</h6>
+            <h2 class="fw-bold mb-1">{{ drive.job_role }}</h2>
+            <p class="opacity-75 small"><i class="bi bi-calendar3 me-2"></i> Posted on: {{ drive.drive_date }}</p>
+        </div>
+    </div>
+
+    <div class="container content-container">
+        
+        <div class="d-flex justify-content-end mb-3">
+            <div class="bg-dark text-white rounded p-3 text-center shadow" style="min-width: 150px; margin-right: 10px;">
+                <h3 class="m-0 fw-bold">{{ applicants.count }}</h3>
+                <small class="text-uppercase" style="font-size: 0.7rem;">Total Applied</small>
+            </div>
+            <div class="bg-warning text-dark rounded p-3 text-center shadow" style="min-width: 150px;">
+                <h3 class="m-0 fw-bold">{{ applicants.count }}</h3>
+                <small class="text-uppercase" style="font-size: 0.7rem;">Action Pending</small>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="card-header bg-white py-3 fw-bold border-bottom">
+                <div class="row align-items-center text-muted small text-uppercase">
+                    <div class="col-md-4">Candidate Details</div>
+                    <div class="col-md-2">Branch & CGPA</div>
+                    <div class="col-md-2">Resume</div>
+                    <div class="col-md-2">Status</div>
+                    <div class="col-md-2 text-end">Take Action</div>
+                </div>
+            </div>
+            
+            <div class="card-body bg-light p-3">
+                
+                {% for app in applicants %}
+                <div class="app-ticket">
+                    <div class="col-md-4 d-flex align-items-center">
+                        <div class="student-avatar">{{ app.student.full_name|slice:":1" }}</div>
+                        <div>
+                            <h6 class="fw-bold mb-0 text-dark">{{ app.student.full_name }}</h6>
+                            <div class="small text-muted"><i class="bi bi-person-badge"></i> {{ app.student.roll_no }}</div>
+                            <div class="small text-muted"><i class="bi bi-envelope"></i> {{ app.student.email }}</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <span class="badge bg-secondary mb-1">{{ app.student.branch }}</span>
+                        <h6 class="fw-bold m-0">{{ app.student.cgpa }} CGPA</h6>
+                    </div>
+
+                    <div class="col-md-2">
+                        <a href="{% url 'standard_resume_template' %}" target="_blank" class="btn btn-sm btn-outline-dark rounded-pill">
+                            <i class="bi bi-file-earmark-pdf"></i> View CV
+                        </a>
+                    </div>
+
+                    <div class="col-md-2">
+                        {% if app.status == 'SELECTED' %}
+                            <span class="status-badge badge-selected"><i class="bi bi-check-circle-fill"></i> SELECTED</span>
+                        {% elif app.status == 'REJECTED' %}
+                            <span class="status-badge badge-rejected"><i class="bi bi-x-circle-fill"></i> REJECTED</span>
+                        {% else %}
+                            <span class="status-badge badge-pending">PENDING</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-md-2 text-end">
+                        {% if app.status == 'APPLIED' or app.status == 'PENDING' %}
+                            <div class="d-flex justify-content-end gap-2">
+                                <form method="POST">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="app_id" value="{{ app.id }}">
+                                    <button type="submit" name="status" value="SELECTED" class="action-btn btn-accept" title="Select">
+                                        <i class="bi bi-check-lg"></i>
+                                    </button>
+                                </form>
+                                <form method="POST">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="app_id" value="{{ app.id }}">
+                                    <button type="submit" name="status" value="REJECTED" class="action-btn btn-reject" title="Reject">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        {% else %}
+                            <button class="btn btn-sm btn-light border disabled rounded-pill px-3" disabled>Processed</button>
+                        {% endif %}
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-center py-5">
+                    <i class="bi bi-inbox fs-1 text-muted opacity-25"></i>
+                    <p class="text-muted">No students have applied to this job yet.</p>
+                </div>
+                {% endfor %}
+
+            </div>
+        </div>
+
+    </div>
+
+    <div style="background: #2e0531; color: white; padding: 20px; text-align: center; margin-top: 50px; border-top: 5px solid #ffc107;">
+        © 2025 Jabalpur Engineering College | Corporate Relations
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,100 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Help Desk | JEC</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #f4f7fe; }
+        .page-header { background: #4a0e4e; color: white; padding: 40px 0; border-bottom: 5px solid #ffc107; text-align: center; }
+        .form-card { background: white; border-radius: 12px; padding: 25px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .query-card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.03); border-left: 5px solid #ddd; margin-bottom: 20px; transition: 0.3s; }
+        .query-card.resolved { border-left-color: #198754; }
+        .query-card.pending { border-left-color: #ffc107; }
+        .admin-reply-box { background: #f8f9fa; border-radius: 8px; padding: 15px; margin-top: 15px; border: 1px solid #eee; }
+        .status-badge { font-size: 0.75rem; padding: 4px 10px; border-radius: 20px; text-transform: uppercase; font-weight: 700; }
+        .bg-pending { background: #fff3cd; color: #856404; }
+        .bg-resolved { background: #d1e7dd; color: #0f5132; }
+    </style>
+</head>
+<body>
+
+    <header class="page-header">
+        <h2 class="fw-bold">Student Help Desk</h2>
+        <p class="opacity-75">Have an issue? Ask the TPO administration.</p>
+        <a href="{% url 'home' %}" class="btn btn-outline-light btn-sm rounded-pill px-4 mt-2">Back to Dashboard</a>
+    </header>
+
+    <div class="container mt-5 mb-5">
+        <div class="row g-4">
+            
+            <div class="col-md-4">
+                <div class="form-card sticky-top" style="top: 100px;">
+                    <h5 class="fw-bold mb-3 text-secondary"><i class="bi bi-chat-dots-fill me-2"></i>New Query</h5>
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Category</label>
+                            <select name="category" class="form-select" required>
+                                <option value="Profile">Profile Correction</option>
+                                <option value="Placement">Placement/Job Issue</option>
+                                <option value="Technical">Website Technical Issue</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Subject</label>
+                            <input type="text" name="subject" class="form-control" placeholder="Brief subject..." required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Message</label>
+                            <textarea name="message" class="form-control" rows="5" placeholder="Describe your issue in detail..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-warning w-100 fw-bold shadow-sm">Submit Query</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <h5 class="fw-bold mb-3 text-secondary">Your History</h5>
+                
+                {% for q in queries %}
+                <div class="query-card {% if q.is_resolved %}resolved{% else %}pending{% endif %}">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <span class="badge bg-light text-dark border me-2">{{ q.category }}</span>
+                            <span class="fw-bold text-dark">{{ q.subject }}</span>
+                        </div>
+                        {% if q.is_resolved %}
+                            <span class="status-badge bg-resolved"><i class="bi bi-check-all me-1"></i>Resolved</span>
+                        {% else %}
+                            <span class="status-badge bg-pending"><i class="bi bi-hourglass-split me-1"></i>Pending</span>
+                        {% endif %}
+                    </div>
+                    
+                    <p class="text-muted small mb-0">{{ q.message }}</p>
+                    <div class="text-end mt-1"><small class="text-muted" style="font-size: 0.7rem;">{{ q.created_at|date:"d M, h:i A" }}</small></div>
+
+                    {% if q.admin_reply %}
+                    <div class="admin-reply-box">
+                        <h6 class="fw-bold text-success small mb-1"><i class="bi bi-person-fill-check me-1"></i> TPO Admin Reply:</h6>
+                        <p class="mb-0 small text-dark">{{ q.admin_reply }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+                {% empty %}
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-inbox fs-1 d-block mb-2 opacity-50"></i>
+                    No queries found.
+                </div>
+                {% endfor %}
+
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

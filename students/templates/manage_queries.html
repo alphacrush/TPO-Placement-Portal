@@ -1,0 +1,115 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Queries | Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #f8f9fa; }
+        .page-header { background: linear-gradient(135deg, #4a0e4e 0%, #2e0531 100%); color: white; padding: 40px 0; border-bottom: 5px solid #ffc107; text-align: center; }
+        .status-badge { font-size: 0.75rem; padding: 4px 10px; border-radius: 20px; font-weight: 700; }
+        .bg-pending { background: #fff3cd; color: #856404; }
+        .bg-resolved { background: #d1e7dd; color: #0f5132; }
+    </style>
+</head>
+<body>
+
+    {% if messages %}
+    <div style="position: fixed; top: 20px; right: 20px; z-index: 9999;">
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow bg-white border" role="alert">
+                {{ message }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <header class="page-header">
+        <h2 class="fw-bold">Student Query Management</h2>
+        <a href="{% url 'home' %}" class="btn btn-outline-light btn-sm rounded-pill px-4 mt-2">Back to Dashboard</a>
+    </header>
+
+    <div class="container mt-5 mb-5">
+        <div class="card border-0 shadow-sm rounded-3">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4">Student</th>
+                            <th>Category</th>
+                            <th>Subject / Message</th>
+                            <th>Status</th>
+                            <th class="text-end pe-4">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for q in queries %}
+                        <tr>
+                            <td class="ps-4">
+                                <div class="fw-bold">{{ q.student.first_name }}</div>
+                                <div class="small text-muted">{{ q.student.roll_no }}</div>
+                            </td>
+                            <td><span class="badge bg-light text-dark border">{{ q.category }}</span></td>
+                            <td style="max-width: 300px;">
+                                <div class="fw-bold text-dark">{{ q.subject }}</div>
+                                <div class="small text-muted text-truncate">{{ q.message }}</div>
+                            </td>
+                            <td>
+                                {% if q.is_resolved %}
+                                    <span class="status-badge bg-resolved">Resolved</span>
+                                {% else %}
+                                    <span class="status-badge bg-pending">Pending</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end pe-4">
+                                {% if not q.is_resolved %}
+                                <button class="btn btn-primary btn-sm rounded-pill px-3 fw-bold" data-bs-toggle="modal" data-bs-target="#replyModal{{ q.id }}">
+                                    <i class="bi bi-reply-fill"></i> Reply
+                                </button>
+                                {% else %}
+                                <button class="btn btn-outline-secondary btn-sm rounded-pill px-3" disabled>Replied</button>
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                        <div class="modal fade" id="replyModal{{ q.id }}" tabindex="-1">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title fw-bold">Reply to {{ q.student.first_name }}</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <form method="post">
+                                        <div class="modal-body">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="query_id" value="{{ q.id }}">
+                                            <div class="bg-light p-3 rounded mb-3">
+                                                <small class="fw-bold text-muted d-block mb-1">Student's Message:</small>
+                                                <p class="mb-0 small">{{ q.message }}</p>
+                                            </div>
+                                            <label class="form-label fw-bold">Your Response</label>
+                                            <textarea name="reply" class="form-control" rows="4" required placeholder="Type your answer here..."></textarea>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                            <button type="submit" class="btn btn-primary">Send Reply</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center py-4">No queries found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

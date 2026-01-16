@@ -1,0 +1,240 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ student.full_name }} - Resume</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        body {
+            background: #e9ecef;
+            font-family: 'Times New Roman', Times, serif;
+            margin: 0;
+            padding: 40px 0;
+        }
+
+        /* A4 PAGE CONTAINER */
+        .page {
+            background: white;
+            width: 21cm;
+            min-height: 29.7cm;
+            display: block;
+            margin: 0 auto;
+            padding: 1.5cm 2cm;
+            box-shadow: 0 0 15px rgba(0,0,0,0.15);
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        /* LETTERHEAD HEADER */
+        .header-container {
+            display: flex;
+            align-items: center;
+            border-bottom: 3px double #333;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+        .logo-box { width: 90px; height: 90px; text-align: center; }
+        .logo-img { width: 100%; height: 100%; object-fit: contain; }
+        
+        .header-text {
+            flex: 1;
+            text-align: center;
+            line-height: 1.3;
+        }
+        .college-name { font-size: 20pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; color: #2c3e50; }
+        .college-sub { font-size: 11pt; font-weight: bold; color: #555; }
+        .college-address { font-size: 9pt; color: #666; font-style: italic; }
+
+        /* STUDENT INFO */
+        .student-title { text-align: center; margin-bottom: 20px; }
+        .student-name { font-size: 22pt; font-weight: bold; text-transform: uppercase; margin: 0; color: #000; }
+        .contact-bar { 
+            margin-top: 8px; font-size: 10.5pt; color: #333; 
+            border-top: 1px solid #ccc; border-bottom: 1px solid #ccc; 
+            padding: 5px 0; display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;
+        }
+        .contact-bar i { color: #555; margin-right: 5px; }
+
+        /* SECTIONS */
+        .section { margin-bottom: 20px; }
+        .section-header {
+            font-size: 12pt; font-weight: bold; text-transform: uppercase;
+            background: #f1f1f1; padding: 4px 8px; border-left: 5px solid #2c3e50;
+            margin-bottom: 10px; color: #2c3e50;
+        }
+
+        .content-text { font-size: 11pt; line-height: 1.5; text-align: justify; color: #000; }
+        
+        /* EDUCATION TABLE */
+        .edu-table { width: 100%; border-collapse: collapse; font-size: 10.5pt; margin-top: 5px; }
+        .edu-table th, .edu-table td { border: 1px solid #000; padding: 6px 10px; text-align: center; }
+        .edu-table th { background-color: #f8f9fa; font-weight: bold; text-transform: uppercase; font-size: 9pt; }
+        .text-left { text-align: left !important; }
+
+        /* LISTS */
+        ul { margin: 5px 0; padding-left: 20px; font-size: 11pt; line-height: 1.4; }
+        li { margin-bottom: 4px; }
+
+        /* DECLARATION */
+        .declaration { margin-top: 40px; font-size: 11pt; }
+        .signature-section { margin-top: 40px; display: flex; justify-content: space-between; font-weight: bold; }
+
+        /* ACTION BUTTONS (Floating) */
+        .action-buttons {
+            position: fixed; bottom: 30px; right: 30px; 
+            display: flex; gap: 15px; z-index: 999;
+        }
+        .btn-action {
+            border: none; padding: 12px 25px; font-size: 16px; border-radius: 50px; 
+            cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.3); font-weight: bold; 
+            display: flex; align-items: center; gap: 10px; text-decoration: none;
+            transition: 0.3s;
+        }
+        .btn-print { background: #2c3e50; color: white; }
+        .btn-print:hover { background: #1a252f; transform: translateY(-2px); }
+        
+        .btn-edit { background: #ffc107; color: #000; }
+        .btn-edit:hover { background: #e0a800; transform: translateY(-2px); }
+
+        /* PRINT MEDIA QUERY */
+        @media print {
+            body { background: white; padding: 0; }
+            .page { box-shadow: none; margin: 0; width: 100%; padding: 1.5cm; }
+            .action-buttons { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="action-buttons">
+        <a href="{% url 'resume_builder' %}" class="btn-action btn-edit">
+            <i class="fa-solid fa-pen"></i> Edit Data
+        </a>
+        <button onclick="window.print()" class="btn-action btn-print">
+            <i class="fa-solid fa-print"></i> Download PDF
+        </button>
+    </div>
+
+    <div class="page">
+        <div class="header-container">
+            <div class="logo-box">
+                <img src="{% static 'images/jec_logo.png' %}" class="logo-img" alt="JEC Logo">
+            </div>
+            <div class="header-text">
+                <div class="college-name">Jabalpur Engineering College</div>
+                <div class="college-sub">(An Autonomous Institute Declared by Govt. of M.P.)</div>
+                <div class="college-address">Gokalpur, Jabalpur - 482011 (M.P.) | Established 1947</div>
+            </div>
+        </div>
+
+        <div class="student-title">
+            <h1 class="student-name">{{ student.full_name }}</h1>
+            <div class="contact-bar">
+                <span><i class="fa-solid fa-id-badge"></i> {{ student.roll_no }}</span>
+                <span><i class="fa-solid fa-graduation-cap"></i> {{ student.branch }}</span>
+                <span><i class="fa-solid fa-phone"></i> {{ student.phone }}</span>
+                <span><i class="fa-solid fa-envelope"></i> {{ student.email }}</span>
+            </div>
+            <div style="font-size: 9pt; margin-top: 5px; color: #555;">
+                <i class="fa-brands fa-linkedin"></i> {{ student.linkedin_url }}
+            </div>
+        </div>
+
+        {% if resume.objective %}
+        <div class="section">
+            <div class="section-header">Career Objective</div>
+            <div class="content-text">{{ resume.objective }}</div>
+        </div>
+        {% endif %}
+
+        <div class="section">
+            <div class="section-header">Academic Qualification</div>
+            <table class="edu-table">
+                <thead>
+                    <tr>
+                        <th class="text-left">Degree / Examination</th>
+                        <th class="text-left">Institution / Board</th>
+                        <th>Year</th>
+                        <th>CGPA / %</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="text-left"><strong>Bachelor of Technology ({{ student.branch }})</strong></td>
+                        <td class="text-left">Jabalpur Engineering College, Jabalpur</td>
+                        <td>2025</td>
+                        <td><strong>{{ student.cgpa }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td class="text-left">Higher Secondary (XII)</td>
+                        <td class="text-left">Central Board of Secondary Education</td>
+                        <td>2021</td>
+                        <td>88.5%</td>
+                    </tr>
+                    <tr>
+                        <td class="text-left">High School (X)</td>
+                        <td class="text-left">Central Board of Secondary Education</td>
+                        <td>2019</td>
+                        <td>92.0%</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section">
+            <div class="section-header">Technical Skills</div>
+            <div class="content-text">
+                {% if resume.technical_skills %}
+                    <ul style="margin-top: 0;">
+                        <li><strong>Skills:</strong> {{ resume.technical_skills }}</li>
+                    </ul>
+                {% else %}
+                    <ul>
+                        <li><strong>Languages:</strong> Python, C++, JavaScript, SQL</li>
+                        <li><strong>Web Technologies:</strong> HTML5, CSS3, Django, Bootstrap</li>
+                        <li><strong>Databases:</strong> MySQL, SQLite</li>
+                    </ul>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-header">Projects & Achievements</div>
+            <div class="content-text">
+                {% if resume.achievements %}
+                    <div style="white-space: pre-line;">{{ resume.achievements }}</div>
+                {% else %}
+                    <ul>
+                        <li>
+                            <strong>Placement Portal (Django):</strong> Developed a full-stack web application to automate the campus recruitment process.
+                        </li>
+                        <li>
+                            <strong>Smart Attendance System:</strong> Built an IoT-based system using Python and OpenCV for facial recognition attendance.
+                        </li>
+                    </ul>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="declaration">
+            <div class="section-header">Declaration</div>
+            <div class="content-text">
+                I hereby declare that the above-mentioned information is correct to the best of my knowledge and belief.
+            </div>
+            
+            <div class="signature-section">
+                <div>Date: {% now "d F Y" %}</div>
+                <div style="text-align: right;">
+                    <div>{{ student.full_name }}</div>
+                    <div style="font-size: 9pt; font-weight: normal;">(Signature)</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>

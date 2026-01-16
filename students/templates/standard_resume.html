@@ -1,0 +1,147 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Standard Resume Sample - JEC</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: #e9ecef; padding: 30px; font-family: sans-serif; }
+        
+        /* A4 PAGE STYLING */
+        .resume-page {
+            background: white;
+            width: 210mm;
+            min-height: 297mm;
+            margin: 0 auto;
+            padding: 40px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            font-family: 'Times New Roman', serif;
+            color: #000;
+        }
+
+        .header { text-align: center; border-bottom: 2px solid #000; padding-bottom: 20px; margin-bottom: 20px; }
+        .name { text-transform: uppercase; font-weight: bold; font-size: 24px; margin-bottom: 5px; }
+        
+        .section-title {
+            background: #f0f0f0;
+            font-weight: bold;
+            padding: 5px 10px;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            border-left: 5px solid #4a0e4e;
+        }
+        
+        .content { font-size: 1rem; line-height: 1.5; margin-bottom: 15px; }
+        ul { margin-bottom: 0; padding-left: 20px; }
+
+        @media print {
+            body { background: white; padding: 0; }
+            .no-print { display: none; }
+            .resume-page { box-shadow: none; margin: 0; width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="text-center mb-4 no-print">
+        <h4 class="mb-3">📄 Standard JEC Resume Format (Example)</h4>
+        <div class="d-flex justify-content-center gap-2">
+            <button onclick="window.print()" class="btn btn-primary">🖨️ Print Sample</button>
+            <a href="{% url 'resume_builder' %}" class="btn btn-success">✨ Build Yours Now</a>
+            <a href="/" class="btn btn-outline-dark">Back to Dashboard</a>
+        </div>
+        <p class="text-muted small mt-2">Use this as a guide to create your own professional resume.</p>
+    </div>
+
+    <div class="resume-page">
+        
+        <div class="header">
+            <div class="name">AMIT KUMAR SHARMA</div>
+            <p class="mb-0">Computer Science & Engineering | Jabalpur Engineering College</p>
+            <p class="mb-0">Email: amit.sharma@jec.ac.in | Mobile: +91-9876543210</p>
+        </div>
+
+        <div class="section-title">Career Objective</div>
+        <div class="content">
+            To secure a challenging position in a reputable organization to expand my learnings, knowledge, and skills. Secure a responsible career opportunity to fully utilize my training and skills, while making a significant contribution to the success of the company.
+        </div>
+
+        <div class="section-title">Education</div>
+        <div class="content">
+            <table class="table table-bordered table-sm">
+                <thead>
+                    <tr class="table-light">
+                        <th>Degree / Certificate</th>
+                        <th>Institute / Board</th>
+                        <th>Year</th>
+                        <th>Score</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>B.Tech (CSE)</strong></td>
+                        <td>Jabalpur Engineering College, Jabalpur</td>
+                        <td>2025</td>
+                        <td><strong>8.5 CGPA</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Class XII</td>
+                        <td>Model High School (MP Board)</td>
+                        <td>2021</td>
+                        <td>92%</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section-title">Technical Skills</div>
+        <div class="content">
+            <ul>
+                <li><strong>Languages:</strong> C++, Python, JavaScript, Java</li>
+                <li><strong>Web Technologies:</strong> HTML5, CSS3, React.js, Django</li>
+                <li><strong>Databases:</strong> MySQL, PostgreSQL</li>
+            </ul>
+        </div>
+
+        <div class="section-title">Key Projects</div>
+        <div class="content">
+            <p class="mb-1"><strong>1. E-Commerce Web Application</strong></p>
+            <ul class="mb-3">
+                <li>Developed a full-stack e-commerce platform with user authentication and payment gateway integration.</li>
+                <li>Implemented REST APIs using Django REST Framework.</li>
+            </ul>
+
+            <p class="mb-1"><strong>2. AI-Based Attendance System</strong></p>
+            <ul>
+                <li>Built a facial recognition system to automate student attendance using OpenCV.</li>
+            </ul>
+        </div>
+
+        <div class="section-title">Achievements</div>
+        <div class="content">
+            <ul>
+                <li>Winner of Smart India Hackathon (SIH) 2024 at College Level.</li>
+                <li>5-Star Coder on HackerRank (Problem Solving).</li>
+            </ul>
+        </div>
+
+        <div class="section-title">Hobbies</div>
+        <div class="content">
+            Playing Chess, Technical Blogging, Photography.
+        </div>
+
+        <div class="mt-5">
+            <p class="small text-muted">I hereby declare that the above-mentioned information is correct to the best of my knowledge.</p>
+            <br>
+            <div class="d-flex justify-content-between">
+                <span>Date: ________________</span>
+                <span>(Amit Kumar Sharma)</span>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>

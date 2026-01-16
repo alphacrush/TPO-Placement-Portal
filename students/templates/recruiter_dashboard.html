@@ -1,0 +1,336 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recruiter Dashboard | JEC</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <style>
+        :root {
+            --jec-purple: #4a0e4e;
+            --jec-dark: #2e0531;
+            --jec-yellow: #ffc107;
+            --jec-bg: #f8f9fa;
+        }
+
+        /* --- 1. STICKY FOOTER FIX (Critical) --- */
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--jec-bg);
+            color: #333;
+            /* Flexbox to push content down */
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .main-content-wrapper {
+            flex: 1; /* Expands to fill space */
+        }
+        /* -------------------------------------- */
+
+        /* NAVBAR */
+        .navbar-custom {
+            background: white;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+            padding: 12px 0;
+            border-bottom: 4px solid var(--jec-yellow);
+        }
+        .nav-link-custom {
+            text-decoration: none;
+            font-weight: 600;
+            color: var(--jec-purple);
+            margin-right: 20px;
+            transition: 0.2s;
+        }
+        .nav-link-custom:hover { color: var(--jec-dark); text-decoration: underline; }
+
+        .btn-logout {
+            border: 2px solid var(--jec-purple);
+            color: var(--jec-purple);
+            border-radius: 50px;
+            padding: 5px 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            background: transparent;
+            transition: 0.3s;
+        }
+        .btn-logout:hover { background: var(--jec-purple); color: white; }
+
+        /* WELCOME HEADER */
+        .welcome-section {
+            background: linear-gradient(135deg, #4a0e4e 0%, #2e0531 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(74, 14, 78, 0.2);
+        }
+        .welcome-pattern {
+            position: absolute; right: -20px; top: -50px;
+            font-size: 15rem; opacity: 0.05; color: white;
+            transform: rotate(15deg);
+        }
+
+        /* STAT CARDS */
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid #eee;
+            border-bottom: 4px solid var(--jec-purple);
+            transition: transform 0.3s;
+            height: 100%;
+        }
+        .stat-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+        .stat-value { font-size: 2.5rem; font-weight: 700; color: var(--jec-purple); margin: 0; line-height: 1; }
+        .stat-label { text-transform: uppercase; font-size: 0.8rem; letter-spacing: 1px; color: #777; font-weight: 600; margin-top: 5px; }
+        
+        /* ACTION BUTTONS */
+        .action-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            color: #333;
+            transition: 0.3s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+            height: 100%;
+        }
+        .action-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--jec-purple);
+            box-shadow: 0 10px 20px rgba(74, 14, 78, 0.1);
+        }
+        .action-icon {
+            width: 50px; height: 50px;
+            background: #f8f9fa; color: var(--jec-purple);
+            border-radius: 10px; font-size: 1.5rem;
+            display: flex; align-items: center; justify-content: center;
+            margin-right: 15px; transition: 0.3s;
+        }
+        .action-card:hover .action-icon { background: var(--jec-purple); color: var(--jec-yellow); }
+
+        /* JOB LIST SECTION */
+        .job-list-container {
+            margin-top: 20px; /* Reduced margin */
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .job-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            transition: background-color 0.2s;
+        }
+        .job-item:last-child { border-bottom: none; }
+        .job-item:hover { background-color: #fcfcfc; }
+
+        .job-role { font-weight: 600; color: #333; margin-bottom: 3px; }
+        .job-meta { font-size: 0.85rem; color: #777; }
+        .job-stat { font-weight: 600; font-size: 1.1rem; color: var(--jec-purple); }
+        
+        .badge-status { font-size: 0.75rem; padding: 5px 10px; border-radius: 50px; font-weight: 600; }
+        .status-live { background: #d4edda; color: #0f5132; }
+        .status-pending { background: #fff3cd; color: #664d03; }
+        
+        /* --- 2. NEW FOOTER (Lightweight, Single Line) --- */
+        .footer-light { 
+            background: #212529; /* Dark Gray/Black */
+            color: #bbb; 
+            padding: 15px 0; 
+            font-size: 0.85rem;
+            margin-top: 40px; /* Separator */
+        }
+        .footer-light a { color: #aaa; text-decoration: none; transition: 0.2s; }
+        .footer-light a:hover { color: var(--jec-yellow); }
+
+        .footer-strip-bottom {
+            background-color: var(--jec-dark);
+            color: white;
+            padding: 10px 0;
+            font-size: 0.75rem;
+            border-top: 2px solid var(--jec-yellow);
+        }
+    </style>
+</head>
+<body>
+
+    {% if messages %}
+    <div style="position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 300px;">
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow bg-white border" role="alert">
+                <strong>Notification:</strong> {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    </div>
+    <script>
+        // Auto-dismiss after 4 seconds
+        setTimeout(function() {
+            var alerts = document.querySelectorAll('.alert');
+            alerts.forEach(function(alert) {
+                var bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 4000);
+    </script>
+    {% endif %}
+    <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="{% url 'recruiter_dashboard' %}">
+                <img src="{% static 'images/jec_logo.png' %}" height="50" class="me-3" alt="Logo">
+                <div style="line-height: 1.2;">
+                    <h6 class="m-0 fw-bold" style="color: var(--jec-purple);">JEC PLACEMENT CELL</h6>
+                    <small class="text-muted fw-bold" style="font-size: 0.75rem;">RECRUITER PORTAL</small>
+                </div>
+            </a>
+            
+            <div class="ms-auto d-flex align-items-center">
+                <a href="/" class="nav-link-custom">
+                    <i class="bi bi-globe me-1"></i> Main Site
+                </a>
+
+                <form action="{% url 'logout' %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-logout">Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5 main-content-wrapper">
+
+        <div class="welcome-section">
+            <i class="bi bi-briefcase-fill welcome-pattern"></i>
+            <div class="row align-items-center position-relative" style="z-index: 2;">
+                <div class="col-md-8">
+                    <h2 class="fw-bold mb-1">{{ recruiter.company_name }}</h2>
+                    <p class="mb-0 opacity-75">HR Representative: <strong>{{ recruiter.hr_name }}</strong></p>
+                </div>
+                <div class="col-md-4 text-md-end">
+                    {% if recruiter.is_approved %}
+                        <span class="badge bg-success px-3 py-2 rounded-pill shadow-sm"><i class="bi bi-check-circle-fill me-1"></i> Account Active</span>
+                    {% else %}
+                        <span class="badge bg-warning text-dark px-3 py-2 rounded-pill shadow-sm"><i class="bi bi-hourglass-split me-1"></i> Approval Pending</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-5">
+            
+            <div class="col-md-3">
+                <div class="stat-card text-center">
+                    <div class="stat-value">{{ total_jobs }}</div>
+                    <div class="stat-label">Jobs Posted</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card text-center">
+                    <div class="stat-value text-success">{{ total_applicants }}</div>
+                    <div class="stat-label">Total Applicants</div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <a href="{% url 'recruiter_post_job' %}" class="action-card">
+                    <div class="action-icon"><i class="bi bi-plus-lg"></i></div>
+                    <div>
+                        <h6 class="fw-bold m-0">Post New Job</h6>
+                        <small class="text-muted">Create JAF</small>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <div class="action-card opacity-50" style="cursor: not-allowed;">
+                    <div class="action-icon bg-light text-secondary"><i class="bi bi-bar-chart"></i></div>
+                    <div>
+                        <h6 class="fw-bold m-0 text-secondary">Analytics</h6>
+                        <small class="text-muted">Coming Soon</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h5 class="fw-bold mb-3" style="color: var(--jec-purple);">Your Recruitment Drives</h5>
+        <div class="job-list-container">
+            
+            {% for drive in drives %}
+            <div class="job-item">
+                <div class="col-md-5">
+                    <div class="job-role">{{ drive.job_role }}</div>
+                    <div class="job-meta">
+                        <span class="me-3"><i class="bi bi-cash-stack"></i> ₹{{ drive.ctc }} LPA</span>
+                        <span class="me-3"><i class="bi bi-calendar-event"></i> {{ drive.drive_date }}</span>
+                    </div>
+                </div>
+                
+                <div class="col-md-2 text-center">
+                    <div class="job-stat">{{ drive.jobapplication_set.count }}</div>
+                    <div class="small text-muted">Applicants</div>
+                </div>
+                
+                <div class="col-md-2 text-center">
+                    {% if drive.is_verified %}
+                        <span class="badge-status status-live">LIVE</span>
+                    {% else %}
+                        <span class="badge-status status-pending">PENDING</span>
+                    {% endif %}
+                </div>
+
+                <div class="col-md-3 text-end">
+                    <a href="{% url 'drive_applicants' drive.id %}" class="btn btn-sm btn-outline-dark rounded-pill px-3 fw-bold">
+                        View Applicants
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center py-4 text-muted">
+                <i class="bi bi-inbox fs-1 d-block mb-2 opacity-50"></i>
+                You haven't posted any jobs yet.
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="footer-light">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8 text-md-start text-center">
+                    <span class="me-3">
+                        <i class="bi bi-envelope me-1"></i> 
+                        <a href="mailto:tpo@jecjabalpur.ac.in">tpo@jecjabalpur.ac.in</a>
+                    </span>
+                    <span class="d-none d-sm-inline">|</span>
+                    <span class="me-3">
+                        <i class="bi bi-telephone me-1 ms-3"></i> +91 94243 07501
+                    </span>
+                </div>
+                <div class="col-md-4 text-md-end text-center mt-2 mt-md-0">
+                    <a href="#" class="me-3">Privacy</a>
+                    <a href="#">Terms</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="footer-strip-bottom text-center">
+        &copy; 2025 JEC Placement Cell. All Rights Reserved.
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

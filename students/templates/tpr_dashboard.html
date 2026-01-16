@@ -1,0 +1,198 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TPR Console | JEC Placement Cell</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <style>
+        :root {
+            --jec-purple: #4a0e4e;
+            --jec-dark: #2e0531;
+            --jec-yellow: #ffc107;
+            --bg-body: #f4f7fe;
+            --text-main: #333;
+            --card-radius: 14px;
+        }
+
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg-body); color: var(--text-main); }
+        a { text-decoration: none; }
+
+        /* --- NAVBAR --- */
+        .navbar-custom {
+            background: white; padding: 10px 0; border-bottom: 1px solid #eee;
+            position: sticky; top: 0; z-index: 1000; box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .brand-container { display: flex; flex-direction: column; line-height: 1.2; justify-content: center; }
+        .brand-main { font-weight: 800; color: var(--jec-purple); font-size: 1.1rem; letter-spacing: 0.5px; }
+        .brand-sub { font-size: 0.75rem; font-weight: 600; color: #888; letter-spacing: 1px; }
+
+        /* --- HERO SECTION --- */
+        .hero-section {
+            position: relative;
+            background: linear-gradient(135deg, var(--jec-purple) 0%, #1a0329 100%);
+            padding: 60px 0 120px; color: white; border-radius: 0 0 50px 50px;
+            margin-bottom: -60px; overflow: hidden; box-shadow: 0 10px 30px rgba(74, 14, 78, 0.2);
+        }
+        .hero-title { font-weight: 800; font-size: 2.2rem; margin-bottom: 5px; }
+        .bubbles { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+        .bubbles li {
+            position: absolute; list-style: none; display: block;
+            width: 20px; height: 20px; background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            bottom: -150px; animation: floatUp 20s linear infinite;
+        }
+        .bubbles li:nth-child(1){ left: 20%; width: 80px; height: 80px; animation-delay: 0s; }
+        .bubbles li:nth-child(2){ left: 60%; width: 40px; height: 40px; animation-delay: 2s; }
+        .bubbles li:nth-child(3){ left: 80%; width: 20px; height: 20px; animation-delay: 4s; }
+        @keyframes floatUp { 0% { transform: translateY(0); opacity: 0.6; } 100% { transform: translateY(-800px); opacity: 0; } }
+
+        /* --- TPR ACTIONS GRID --- */
+        .tpr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 25px; position: relative; z-index: 2; }
+        
+        .action-card {
+            background: white; border-radius: var(--card-radius); padding: 30px 20px;
+            text-align: center; border: 1px solid #f0f0f0; transition: 0.3s;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05); display: flex; flex-direction: column; align-items: center;
+            height: 100%; text-decoration: none; color: #333;
+        }
+        .action-card:hover { transform: translateY(-5px); border-color: var(--jec-purple); box-shadow: 0 15px 40px rgba(74, 14, 78, 0.15); }
+        
+        .icon-box {
+            width: 70px; height: 70px; border-radius: 50%; background: #f3e5f5; color: var(--jec-purple);
+            display: flex; align-items: center; justify-content: center; font-size: 2rem; margin-bottom: 20px;
+            transition: 0.3s;
+        }
+        .action-card:hover .icon-box { background: var(--jec-purple); color: white; }
+        
+        .action-title { font-weight: 700; font-size: 1.1rem; margin-bottom: 8px; }
+        .action-desc { font-size: 0.85rem; color: #666; line-height: 1.4; }
+
+        /* --- BACK BUTTON --- */
+        .btn-back {
+            background: white; color: var(--jec-purple); font-weight: 700;
+            padding: 10px 25px; border-radius: 30px; border: none;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: 0.3s;
+            display: inline-flex; align-items: center; gap: 8px;
+        }
+        .btn-back:hover { background: #f3e5f5; transform: translateX(-3px); }
+
+        footer { margin-top: 80px; text-align: center; color: #888; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+
+    {% if messages %}
+    <div style="position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 300px;">
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow bg-white border" role="alert">
+                <strong>Notification:</strong> {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    </div>
+    <script>
+        setTimeout(function() {
+            var alerts = document.querySelectorAll('.alert');
+            alerts.forEach(function(alert) {
+                var bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 4000);
+    </script>
+    {% endif %}
+
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+                <img src="{% static 'images/jec_logo.png' %}" height="50" alt="Logo">
+                <div class="brand-container">
+                    <div class="brand-main">JABALPUR ENGINEERING COLLEGE</div>
+                    <div class="brand-sub">TRAINING & PLACEMENT CELL</div>
+                </div>
+            </a>
+            
+            <div class="ms-auto">
+                <form action="{% url 'logout' %}" method="post" class="d-inline">{% csrf_token %}
+                    <button class="btn btn-warning fw-bold rounded-pill px-4 btn-sm">Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <div class="hero-section">
+        <ul class="bubbles"><li></li><li></li><li></li></ul>
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="badge bg-warning text-dark mb-2 px-3">TPR ACCESS</span>
+                    <h1 class="hero-title">TPR Console</h1>
+                    <p class="m-0 opacity-75">Manage student data and placement activities.</p>
+                </div>
+                <a href="{% url 'home' %}" class="btn-back text-decoration-none">
+                    <i class="bi bi-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container pb-5">
+        <div class="tpr-grid">
+            
+            <a href="{% url 'tpr_drives' %}" class="action-card">
+                <div class="icon-box icon-purple"><i class="bi bi-hdd-stack-fill"></i></div>
+                <div class="action-title">Manage Drive</div>
+                <div class="action-desc">Mark attendance & verify students.</div>
+            </a>
+           
+
+            <a href="{% url 'mark_attendance' %}" class="action-card">
+                <div class="icon-box"><i class="bi bi-calendar-check-fill"></i></div>
+                <div class="action-title">Mark Attendance</div>
+                <div class="action-desc">Record student attendance for placement drives.</div>
+            </a>
+
+            <a href="{% url 'manage_queries' %}" class="action-card">
+                <div class="icon-box"><i class="bi bi-chat-left-text-fill"></i></div>
+                <div class="action-title">Manage Queries</div>
+                <div class="action-desc">View and reply to student doubts.</div>
+            </a>
+            
+            
+            {% if user.is_superuser %}
+            <a href="{% url 'manage_students' %}" class="action-card">
+                <div class="icon-box" style="background:#e3f2fd; color:#0d6efd;"><i class="bi bi-person-check-fill"></i></div>
+                <div class="action-title">Verify Students</div>
+                <div class="action-desc">Approve new student registrations.</div>
+            </a>
+
+            <a href="#" class="action-card">
+                <div class="icon-box" style="background:#e3f2fd; color:#0d6efd;"><i class="bi bi-bar-chart-fill"></i></div>
+                <div class="action-title">View Reports</div>
+                <div class="action-desc">Access detailed placement statistics.</div>
+            </a>
+
+            <a href="{% url 'add_notice' %}" class="action-card">
+                <div class="icon-box" style="background:#e3f2fd; color:#0d6efd;"><i class="bi bi-megaphone-fill"></i></div>
+                <div class="action-title">Post Notice</div>
+                <div class="action-desc">Announce updates to the college.</div>
+            </a>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 JEC Placement Cell. Authorized Access Only.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

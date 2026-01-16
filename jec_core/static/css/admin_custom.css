@@ -1,0 +1,12 @@
+/* static/css/admin_custom.css */
+
+/* 1. Hide the Recent Actions sidebar (Right Column) */
+body.dashboard .col-lg-3 {
+    display: none !important;
+}
+
+/* 2. Stretch the Main Content (Left Column) to full width */
+body.dashboard .col-lg-9 {
+    flex: 0 0 100% !important;
+    max-width: 100% !important;
+}
